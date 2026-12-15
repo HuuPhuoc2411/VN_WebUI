@@ -38,7 +38,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Khung bao boc giup can giua chuan ca ngang lan doc tren moi man hinh */
     #stage {
       position: relative;
       margin: auto 0;
@@ -318,7 +317,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     let canvasH = 640;
     let activeSliderId = null;
 
-    // Thu phong theo chieu ngang man hinh va cap nhat kich thuoc khung stage de luon can giua
     function fitCanvas() {
       const stage = document.getElementById('stage');
       const canvas = document.getElementById('canvas');
@@ -366,7 +364,16 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       }
     }
 
-    // Tu dong tinh co chu phu hop nhat voi chieu rong & chieu cao cua nut
+    function alignElement(dom, w, h) {
+      const al = parseInt(dom.dataset.al || '0', 10);
+      if (al === 1 || al === 3) {
+        dom.style.left = Math.round((w - dom.offsetWidth) / 2) + 'px';
+      }
+      if (al === 2 || al === 3) {
+        dom.style.top = Math.round((h - dom.offsetHeight) / 2) + 'px';
+      }
+    }
+
     function fitButtonText(dom, el) {
       const span = dom.querySelector('.btn-lbl');
       if (!span || !el.l) return;
@@ -378,7 +385,6 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       let availW = Math.max(12, el.w - pad * 2 - bThick * 2);
       let availH = Math.max(12, el.h - pad * 2 - bThick * 2);
 
-      // Voi nut tron (CIRCLE), thu gon vung chu vao hinh vuong noi tiep ben trong
       if (el.sh === 1) {
         availW = Math.max(12, availW * 0.76);
         availH = Math.max(12, availH * 0.76);
@@ -423,6 +429,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         const dom = document.createElement('div');
         dom.id = 'el_' + el.id;
         dom.className = 'el';
+        dom.dataset.al = el.al || 0;
         dom.style.left = el.x + 'px';
         dom.style.top = el.y + 'px';
 
@@ -530,14 +537,28 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         }
       });
 
-      // Tu dong tinh chieu cao toi thieu bao trum het cac phan tu phia duoi de cuon trang
+      // Buoc 1: Can giua ngang (setCenterX / setCenter) va tinh chieu cao toi thieu cua trang
       let neededH = data.h;
       Array.from(layer.children).forEach(child => {
-        const bottom = child.offsetTop + child.offsetHeight + 24;
-        if (bottom > neededH) neededH = bottom;
+        const al = parseInt(child.dataset.al || '0', 10);
+        if (al === 1 || al === 3) {
+          child.style.left = Math.round((canvasW - child.offsetWidth) / 2) + 'px';
+        }
+        if (al !== 2 && al !== 3) {
+          const bottom = child.offsetTop + child.offsetHeight + 24;
+          if (bottom > neededH) neededH = bottom;
+        }
       });
       canvasH = neededH;
       canvas.style.height = canvasH + 'px';
+
+      // Buoc 2: Can giua doc (setCenterY / setCenter) sau khi da chot chieu cao canvasH
+      Array.from(layer.children).forEach(child => {
+        const al = parseInt(child.dataset.al || '0', 10);
+        if (al === 2 || al === 3) {
+          child.style.top = Math.round((canvasH - child.offsetHeight) / 2) + 'px';
+        }
+      });
 
       if (data.g) {
         drawGrid(canvasW, canvasH, data.gs, data.gc);
@@ -558,6 +579,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
           dom.style.color = el.c;
           dom.style.fontWeight = el.wt === 1 ? '700' : '400';
           dom.style.display = el.l === '' ? 'none' : 'inline-flex';
+          alignElement(dom, canvasW, canvasH);
         }
         else if (el.t === 2 && activeSliderId !== el.id) { // SLIDER
           const inp = document.getElementById('inp_' + el.id);
@@ -652,7 +674,7 @@ uint32_t VN_WebUI::encodeColor(const String& c) {
       return (r << 16) | (g << 8) | b;
     }
   }
-  return 0x003498DBUL; // Mac dinh BLUE neu sai dinh dang
+  return 0x003498DBUL;
 }
 
 void VN_WebUI::colorToStr(char* out, size_t len, uint32_t col) {
@@ -698,6 +720,7 @@ int VN_WebUI::allocateElement(const String& id) {
   el->borderThickness = 0;
   el->shadowBlur = 0;
   el->boolValue = false;
+  el->align = 0;
   el->x = 0;
   el->y = 0;
   el->width = 140;
@@ -734,7 +757,7 @@ void VN_WebUI::begin() {
 }
 
 // =========================================================================
-// NHOM 2: DINH VI TOA DO VA KICH THUOC PHAN TU
+// NHOM 2: DINH VI TOA DO, KICH THUOC VA CAN GIUA PHAN TU
 // =========================================================================
 
 void VN_WebUI::setPos(int x, int y) {
@@ -746,6 +769,24 @@ void VN_WebUI::setSize(int width, int height) {
   _curW = (int16_t)width;
   _curH = (int16_t)height;
   _hasCustomSize = true;
+}
+
+void VN_WebUI::setCenterX(String id) {
+  int idx = findElementIndex(id);
+  if (idx == -1) return;
+  _elements[idx]->align |= 1;
+}
+
+void VN_WebUI::setCenterY(String id) {
+  int idx = findElementIndex(id);
+  if (idx == -1) return;
+  _elements[idx]->align |= 2;
+}
+
+void VN_WebUI::setCenter(String id) {
+  int idx = findElementIndex(id);
+  if (idx == -1) return;
+  _elements[idx]->align = 3;
 }
 
 // =========================================================================
@@ -1047,7 +1088,10 @@ void VN_WebUI::handleState() {
     chunk += "\",\"n\":";
     chunk += String(el->numValue, 1);
     chunk += ",\"b\":";
-    chunk += (el->boolValue ? "true}" : "false}");
+    chunk += (el->boolValue ? "true" : "false");
+    chunk += ",\"al\":";
+    chunk += String(el->align);
+    chunk += "}";
 
     _server.sendContent(chunk);
   }

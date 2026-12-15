@@ -24,7 +24,7 @@
 #define LANDSCAPE 1   // Khung ngang 800x480px cho may tinh / tablet
 
 // Hinh dang nut nhan (shape)
-#define RECT      0   // Hinh chu nhat hoac hinh vuong
+#define RECT      0   // Hinh chu nhat bo goc hoac hinh vuong
 #define CIRCLE    1   // Hinh tron
 
 // Kieu chu (weight)
@@ -71,6 +71,7 @@ struct UIElement {
   uint8_t borderThickness;
   uint8_t shadowBlur;
   bool boolValue;
+  uint8_t align; // 0: mac dinh, 1: can giua X, 2: can giua Y, 3: can giua XY
 
   int16_t x;
   int16_t y;
@@ -101,7 +102,7 @@ struct UIElement {
 };
 
 // =========================================================================
-// III. LOP CHINH VN_WebUI (15 HAM API)
+// III. LOP CHINH VN_WebUI (18 HAM API)
 // =========================================================================
 
 class VN_WebUI {
@@ -113,9 +114,12 @@ public:
   void setScreen(int orientation, String bgColor = WHITE);
   void begin();
 
-  // Nhom 2: Dinh vi toa do va kich thuoc phan tu
+  // Nhom 2: Dinh vi toa do, kich thuoc va can giua phan tu
   void setPos(int x, int y);
   void setSize(int width, int height);
+  void setCenterX(String id);
+  void setCenterY(String id);
+  void setCenter(String id);
 
   // Nhom 3: Tao cac thanh phan giao dien tren Web
   void addText(String id, String content, int fontSize = 18, String color = BLACK, int weight = NORMAL);
