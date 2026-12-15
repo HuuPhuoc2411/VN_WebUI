@@ -1,0 +1,47 @@
+#######################################
+# Datatypes / Classes (KEYWORD1)
+#######################################
+
+VN_WebUI	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+setScreen	KEYWORD2
+begin	KEYWORD2
+setPos	KEYWORD2
+setSize	KEYWORD2
+addText	KEYWORD2
+addButton	KEYWORD2
+addSlider	KEYWORD2
+addDisplay	KEYWORD2
+addProgressBar	KEYWORD2
+addSwitch	KEYWORD2
+setBorder	KEYWORD2
+setShadow	KEYWORD2
+showGrid	KEYWORD2
+run	KEYWORD2
+update	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+PORTRAIT	LITERAL1
+LANDSCAPE	LITERAL1
+RECT	LITERAL1
+CIRCLE	LITERAL1
+BOLD	LITERAL1
+NORMAL	LITERAL1
+RED	LITERAL1
+GREEN	LITERAL1
+BLUE	LITERAL1
+YELLOW	LITERAL1
+ORANGE	LITERAL1
+PURPLE	LITERAL1
+CYAN	LITERAL1
+BLACK	LITERAL1
+WHITE	LITERAL1
+GRAY	LITERAL1
+NONE	LITERAL1
