@@ -1,3 +1,5 @@
+[![Arduino Library](https://www.ardu-badge.com/badge/VN_WebUI.svg)](https://www.ardu-badge.com/VN_WebUI)
+
 # VN_WebUI
 
 **VN_WebUI** là thư viện Arduino dành cho **ESP32** và **ESP8266**, giúp lập trình viên thiết kế giao diện điều khiển và giám sát trên trình duyệt Web bằng tư duy tọa độ trực quan `(x, y)` (tương tự lập trình màn hình TFT/LCD) mà không cần viết mã HTML, CSS hay JavaScript. Thư viện hỗ trợ đầy đủ tiếng Việt có dấu (UTF-8), tối ưu bộ nhớ RAM/Flash và hoạt động mượt mà trên cả điện thoại (`PORTRAIT`) lẫn máy tính (`LANDSCAPE`).
